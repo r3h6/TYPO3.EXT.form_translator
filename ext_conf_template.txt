@@ -12,3 +12,6 @@ typo3LanguageWhitelist=
 
 # cat=Basic//4; type=boolean; label=LLL:EXT:form_translator/Resources/Private/Language/locallang_be.xlf:useAim
 useAim=0
+
+# cat=Basic//5; type=string; label=LLL:EXT:form_translator/Resources/Private/Language/locallang_be.xlf:deepL.apiKey
+deepL.apiKey=

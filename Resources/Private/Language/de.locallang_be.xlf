@@ -19,6 +19,14 @@
 				<source>Language whitelist: Comma separated list of IETF language tags that are not normalized to a TYPO3 language.</source>
 				<target>Sprach-Whitelist: Kommagetrennte Liste von IETF-Sprachtags, die nicht in eine TYPO3-Sprache normalisiert werden.</target>
 			</trans-unit>
+			<trans-unit id="useAim" xml:space="preserve">
+				<source>Use AiM for machine translation. Requires the b13/aim package and a configured provider. AiM takes precedence over LibreTranslate.</source>
+				<target>AiM für maschinelle Übersetzung verwenden. Erfordert das Paket b13/aim und einen konfigurierten Anbieter. AiM hat Vorrang vor LibreTranslate.</target>
+			</trans-unit>
+			<trans-unit id="deepL.apiKey" xml:space="preserve">
+				<source>DeepL API Key: Leave empty to disable DeepL. Keys ending in :fx use the DeepL API Free endpoint. DeepL takes precedence over AiM and LibreTranslate.</source>
+				<target>DeepL API-Schlüssel: Leer lassen, um DeepL zu deaktivieren. Schlüssel, die auf :fx enden, verwenden den kostenlosen DeepL-API-Endpunkt. DeepL hat Vorrang vor AiM und LibreTranslate.</target>
+			</trans-unit>
 		</body>
     </file>
 </xliff>

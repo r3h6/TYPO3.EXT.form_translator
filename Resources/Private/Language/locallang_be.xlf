@@ -18,6 +18,9 @@
 			<trans-unit id="useAim" xml:space="preserve">
 				<source>Use AiM for machine translation. Requires the b13/aim package and a configured provider. AiM takes precedence over LibreTranslate.</source>
 			</trans-unit>
+			<trans-unit id="deepL.apiKey" xml:space="preserve">
+				<source>DeepL API Key: Leave empty to disable DeepL. Keys ending in :fx use the DeepL API Free endpoint. DeepL takes precedence over AiM and LibreTranslate.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

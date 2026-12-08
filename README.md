@@ -21,15 +21,20 @@ Requires TYPO3 13.4 or 14.2+ and PHP 8.2+.
 
 ## Integration
 
-Machine translation is optional. Two providers are supported:
+Machine translation is optional. Three providers are supported, in order of
+precedence:
 
-- **LibreTranslate** — configure an api host in the extension configuration.
-  See available [mirrors](https://github.com/LibreTranslate/LibreTranslate#mirrors).
+- **DeepL** — configure a DeepL API key in the extension configuration. Keys
+  ending in `:fx` use the free API endpoint (`api-free.deepl.com`); all other
+  keys use `api.deepl.com`. DeepL takes precedence over AiM and LibreTranslate
+  when a key is configured.
 - **AiM** — install [`b13/aim`](https://github.com/b13/aim) and configure a
   translation-capable provider in AiM, then enable "Use AiM" in the extension
-  configuration. AiM takes precedence over LibreTranslate when both are enabled.
-  Without the `b13/aim` package the setting is ignored and LibreTranslate keeps
-  working.
+  configuration. AiM takes precedence over LibreTranslate when no DeepL key is
+  configured. Without the `b13/aim` package the setting is ignored and
+  LibreTranslate keeps working.
+- **LibreTranslate** — configure an api host in the extension configuration.
+  See available [mirrors](https://github.com/LibreTranslate/LibreTranslate#mirrors).
 
 Already saved translations are always used first; a provider is only called for
 strings that have no translation yet.
@@ -156,4 +161,5 @@ Pull request are welcome!
 
 Additional translation providers can implement `TranslationServiceInterface`
 and register with the `form_translator.translation_service` tag and a priority.
-The first enabled provider wins; LibreTranslate uses priority 10 and AiM uses 20.
+The first enabled provider wins; DeepL uses priority 30, AiM uses 20 and
+LibreTranslate uses 10.

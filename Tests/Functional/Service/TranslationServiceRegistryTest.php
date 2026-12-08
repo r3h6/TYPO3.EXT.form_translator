@@ -43,13 +43,24 @@ class TranslationServiceRegistryTest extends FunctionalTestCase
         self::assertNull($this->getPreferredName());
     }
 
-    private function setExtensionConfiguration(string $useAim, string $libreTranslateHost): void
+    #[Test]
+    public function deepLIsPreferredWhenApiKeyIsConfigured(): void
+    {
+        $this->setExtensionConfiguration('1', 'http://libre.example', 'secret');
+
+        self::assertSame('DeepL', $this->getPreferredName());
+    }
+
+    private function setExtensionConfiguration(string $useAim, string $libreTranslateHost, string $deepLApiKey = ''): void
     {
         $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['form_translator'] = [
             'useAim' => $useAim,
             'libreTranslate' => [
                 'host' => $libreTranslateHost,
                 'apiKey' => '',
+            ],
+            'deepL' => [
+                'apiKey' => $deepLApiKey,
             ],
             'translationFilesDirectory' => '1:form_translations/',
             'typo3LanguageWhitelist' => '',

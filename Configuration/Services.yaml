@@ -39,6 +39,11 @@ services:
     factory: ['@TYPO3\CMS\Core\Configuration\ExtensionConfiguration', 'get']
     arguments: ['form_translator', 'useAim']
 
+  extensionconfiguration.form_translator.deepL.apiKey:
+    class: 'string'
+    factory: ['@TYPO3\CMS\Core\Configuration\ExtensionConfiguration', 'get']
+    arguments: ['form_translator', 'deepL/apiKey']
+
   R3H6\FormTranslator\Controller\TranslationController:
     public: true
 
@@ -56,6 +61,13 @@ services:
     tags:
       - name: 'form_translator.translation_service'
         priority: 20
+
+  R3H6\FormTranslator\Service\DeepLTranslationService:
+    arguments:
+      $apiKey: '@extensionconfiguration.form_translator.deepL.apiKey'
+    tags:
+      - name: 'form_translator.translation_service'
+        priority: 30
 
   R3H6\FormTranslator\Service\TranslationServiceRegistry:
     arguments:
