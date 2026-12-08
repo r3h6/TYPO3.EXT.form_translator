@@ -15,6 +15,9 @@
 			<trans-unit id="typo3LanguageWhitelist" xml:space="preserve">
 				<source>Language whitelist: Comma separated list of IETF language tags that are not normalized to a TYPO3 language.</source>
 			</trans-unit>
+			<trans-unit id="useAim" xml:space="preserve">
+				<source>Use AiM for machine translation. Requires the b13/aim package and a configured provider. AiM takes precedence over LibreTranslate.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

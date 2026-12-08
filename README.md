@@ -21,9 +21,18 @@ Requires TYPO3 13.4 or 14.2+ and PHP 8.2+.
 
 ## Integration
 
-If you like use machine translation by [LibreTranslate](https://libretranslate.com/)
-you must only configure an api host in the extension configuration.
-See available [mirrors](https://github.com/LibreTranslate/LibreTranslate#mirrors).
+Machine translation is optional. Two providers are supported:
+
+- **LibreTranslate** — configure an api host in the extension configuration.
+  See available [mirrors](https://github.com/LibreTranslate/LibreTranslate#mirrors).
+- **AiM** — install [`b13/aim`](https://github.com/b13/aim) and configure a
+  translation-capable provider in AiM, then enable "Use AiM" in the extension
+  configuration. AiM takes precedence over LibreTranslate when both are enabled.
+  Without the `b13/aim` package the setting is ignored and LibreTranslate keeps
+  working.
+
+Already saved translations are always used first; a provider is only called for
+strings that have no translation yet.
 
 
 ## How it works
@@ -74,6 +83,10 @@ Run the install tool upgrade wizard "Migrate form translations to shared files"
 (identifier `formTranslatorSharedTranslationFiles`). It moves the per-form XLIFF
 files into the shared translation files and removes their registration from the
 form definitions.
+
+The `TranslationServiceInterface` DI alias was removed. Custom providers must
+implement the interface and register with the
+`form_translator.translation_service` tag and a priority.
 
 ### From v2 an TYPO3 v12
 
@@ -141,5 +154,6 @@ LibreTranslate host:
 
 Pull request are welcome!
 
-__Please note__: I will not include other translation api's than LibreTranslate in this extension.
-If you need an other service, you can create your own by implementing `TranslationServiceInterface`.
+Additional translation providers can implement `TranslationServiceInterface`
+and register with the `form_translator.translation_service` tag and a priority.
+The first enabled provider wins; LibreTranslate uses priority 10 and AiM uses 20.

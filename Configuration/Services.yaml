@@ -34,6 +34,11 @@ services:
     factory: ['@TYPO3\CMS\Core\Configuration\ExtensionConfiguration', 'get']
     arguments: ['form_translator', 'typo3LanguageWhitelist']
 
+  extensionconfiguration.form_translator.useAim:
+    class: 'string'
+    factory: ['@TYPO3\CMS\Core\Configuration\ExtensionConfiguration', 'get']
+    arguments: ['form_translator', 'useAim']
+
   R3H6\FormTranslator\Controller\TranslationController:
     public: true
 
@@ -41,6 +46,20 @@ services:
     arguments:
       $host: '@extensionconfiguration.form_translator.libreTranslate.host'
       $apiKey: '@extensionconfiguration.form_translator.libreTranslate.apiKey'
+    tags:
+      - name: 'form_translator.translation_service'
+        priority: 10
+
+  R3H6\FormTranslator\Service\AimTranslationService:
+    arguments:
+      $useAim: '@extensionconfiguration.form_translator.useAim'
+    tags:
+      - name: 'form_translator.translation_service'
+        priority: 20
+
+  R3H6\FormTranslator\Service\TranslationServiceRegistry:
+    arguments:
+      $translationServices: !tagged_iterator form_translator.translation_service
 
   R3H6\FormTranslator\Service\TranslationFileService:
     arguments:
@@ -49,8 +68,6 @@ services:
   R3H6\FormTranslator\Service\Typo3LanguageService:
     arguments:
       $typo3LanguageWhitelist: '@extensionconfiguration.form_translator.typo3LanguageWhitelist'
-
-  R3H6\FormTranslator\Service\TranslationServiceInterface: '@R3H6\FormTranslator\Service\LibreTranslateTranslationService'
 
   TYPO3\CMS\Core\Cache\Frontend\FrontendInterface $l10nCache: '@cache.l10n'
   cache.l10n:

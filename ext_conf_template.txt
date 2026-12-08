@@ -9,3 +9,6 @@ libreTranslate.apiKey=
 
 # cat=Basic//3; type=string; label=LLL:EXT:form_translator/Resources/Private/Language/locallang_be.xlf:typo3LanguageWhitelist
 typo3LanguageWhitelist=
+
+# cat=Basic//4; type=boolean; label=LLL:EXT:form_translator/Resources/Private/Language/locallang_be.xlf:useAim
+useAim=0
