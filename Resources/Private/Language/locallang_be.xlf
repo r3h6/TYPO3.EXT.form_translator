@@ -3,8 +3,8 @@
 	<file source-language="en" datatype="plaintext" original="messages" date="2022-05-21T18:31:58Z">
 		<header/>
 		<body>
-			<trans-unit id="languageFilesDirectory" xml:space="preserve">
-				<source>Language files directory: Absolute, relative or extension path where translation files get stored.</source>
+			<trans-unit id="translationFilesDirectory" xml:space="preserve">
+				<source>Translation files directory: FAL combined identifier &lt;storageUid&gt;:&lt;path&gt; of a local storage where the shared translation files are stored, for example 1:form_translations/.</source>
 			</trans-unit>
 			<trans-unit id="libreTranslate.host" xml:space="preserve">
 				<source>LibreTranslate Host</source>
@@ -14,6 +14,15 @@
 			</trans-unit>
 			<trans-unit id="typo3LanguageWhitelist" xml:space="preserve">
 				<source>Language whitelist: Comma separated list of IETF language tags that are not normalized to a TYPO3 language.</source>
+			</trans-unit>
+			<trans-unit id="useAim" xml:space="preserve">
+				<source>Use AiM for machine translation. Requires the b13/aim package and a configured provider. AiM takes precedence over LibreTranslate.</source>
+			</trans-unit>
+			<trans-unit id="deepL.apiKey" xml:space="preserve">
+				<source>DeepL API Key: Leave empty to disable DeepL. Keys ending in :fx use the DeepL API Free endpoint. DeepL takes precedence over AiM and LibreTranslate.</source>
+			</trans-unit>
+			<trans-unit id="useMemory" xml:space="preserve">
+				<source>Use translations already saved in the translation file before calling a provider. Saved translations take precedence over all providers.</source>
 			</trans-unit>
 		</body>
 	</file>
