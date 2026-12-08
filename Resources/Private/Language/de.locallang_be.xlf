@@ -27,6 +27,10 @@
 				<source>DeepL API Key: Leave empty to disable DeepL. Keys ending in :fx use the DeepL API Free endpoint. DeepL takes precedence over AiM and LibreTranslate.</source>
 				<target>DeepL API-Schlüssel: Leer lassen, um DeepL zu deaktivieren. Schlüssel, die auf :fx enden, verwenden den kostenlosen DeepL-API-Endpunkt. DeepL hat Vorrang vor AiM und LibreTranslate.</target>
 			</trans-unit>
+			<trans-unit id="useMemory" xml:space="preserve">
+				<source>Use translations already saved in the translation file before calling a provider. Saved translations take precedence over all providers.</source>
+				<target>Bereits gespeicherte Übersetzungen vor einem Anbieter verwenden. Gespeicherte Übersetzungen haben Vorrang vor allen Anbietern.</target>
+			</trans-unit>
 		</body>
     </file>
 </xliff>

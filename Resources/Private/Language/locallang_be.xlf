@@ -21,6 +21,9 @@
 			<trans-unit id="deepL.apiKey" xml:space="preserve">
 				<source>DeepL API Key: Leave empty to disable DeepL. Keys ending in :fx use the DeepL API Free endpoint. DeepL takes precedence over AiM and LibreTranslate.</source>
 			</trans-unit>
+			<trans-unit id="useMemory" xml:space="preserve">
+				<source>Use translations already saved in the translation file before calling a provider. Saved translations take precedence over all providers.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

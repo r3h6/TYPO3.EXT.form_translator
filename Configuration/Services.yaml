@@ -44,8 +44,20 @@ services:
     factory: ['@TYPO3\CMS\Core\Configuration\ExtensionConfiguration', 'get']
     arguments: ['form_translator', 'deepL/apiKey']
 
+  extensionconfiguration.form_translator.useMemory:
+    class: 'string'
+    factory: ['@TYPO3\CMS\Core\Configuration\ExtensionConfiguration', 'get']
+    arguments: ['form_translator', 'useMemory']
+
   R3H6\FormTranslator\Controller\TranslationController:
     public: true
+
+  R3H6\FormTranslator\Service\MemoryTranslationService:
+    arguments:
+      $useMemory: '@extensionconfiguration.form_translator.useMemory'
+    tags:
+      - name: 'form_translator.translation_service'
+        priority: 100
 
   R3H6\FormTranslator\Service\LibreTranslateTranslationService:
     arguments:

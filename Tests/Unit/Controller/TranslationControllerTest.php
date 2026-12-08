@@ -6,10 +6,10 @@ namespace R3H6\FormTranslator\Tests\Unit\Controller;
 
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\NullLogger;
 use R3H6\FormTranslator\Controller\TranslationController;
-use R3H6\FormTranslator\Service\MemoryTranslationService;
 use R3H6\FormTranslator\Service\TranslationServiceInterface;
 use R3H6\FormTranslator\Service\TranslationServiceRegistry;
 use R3H6\FormTranslator\Service\Typo3LanguageService;
@@ -50,23 +50,22 @@ class TranslationControllerTest extends TestCase
     #[Test]
     public function translateActionReturnsEmptyTranslationForBlankText(): void
     {
-        $response = $this->createSubject()->translateAction($this->createRequest(['text' => '   ', 'target' => 'de']));
-
-        self::assertSame(200, $response->getStatusCode());
-        self::assertSame(['translation' => ''], $this->decodeBody($response));
-    }
-
-    #[Test]
-    public function translateActionUsesMemoryBeforeAnyProvider(): void
-    {
         $provider = $this->createMock(TranslationServiceInterface::class);
         $provider->expects($this->never())->method('isEnabled');
         $provider->expects($this->never())->method('translate');
 
-        $subject = $this->createSubject(
-            $this->createMemoryService('Hallo'),
-            new TranslationServiceRegistry([$provider])
-        );
+        $subject = $this->createSubject($this->createRegistry($provider));
+
+        $response = $subject->translateAction($this->createRequest(['text' => '   ', 'target' => 'de']));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(['translation' => ''], $this->decodeBody($response));
+    }
+
+    #[Test]
+    public function translateActionReturnsTranslationFromRegistry(): void
+    {
+        $subject = $this->createSubject($this->createRegistry($this->createProvider(true, 'Hallo')));
 
         $response = $subject->translateAction($this->createRequest(['text' => 'Hello', 'target' => 'de']));
 
@@ -75,26 +74,9 @@ class TranslationControllerTest extends TestCase
     }
 
     #[Test]
-    public function translateActionUsesPreferredProviderWhenMemoryHasNoMatch(): void
+    public function translateActionReturnsEmptyTranslationWhenNoServiceIsEnabled(): void
     {
-        $subject = $this->createSubject(
-            $this->createMemoryService(''),
-            new TranslationServiceRegistry([$this->createProvider(true, 'Hallo')])
-        );
-
-        $response = $subject->translateAction($this->createRequest(['text' => 'Hello', 'target' => 'de']));
-
-        self::assertSame(200, $response->getStatusCode());
-        self::assertSame(['translation' => 'Hallo'], $this->decodeBody($response));
-    }
-
-    #[Test]
-    public function translateActionReturnsEmptyTranslationWhenNoProviderIsEnabled(): void
-    {
-        $subject = $this->createSubject(
-            $this->createMemoryService(''),
-            new TranslationServiceRegistry([$this->createProvider(false)])
-        );
+        $subject = $this->createSubject($this->createRegistry($this->createProvider(false)));
 
         $response = $subject->translateAction($this->createRequest(['text' => 'Hello', 'target' => 'de']));
 
@@ -103,16 +85,33 @@ class TranslationControllerTest extends TestCase
     }
 
     #[Test]
-    public function translateActionReturnsErrorWhenProviderThrows(): void
+    public function translateActionFallsBackToNextService(): void
+    {
+        $failing = $this->createMock(TranslationServiceInterface::class);
+        $failing->method('isEnabled')->willReturn(true);
+        $failing->method('getName')->willReturn('Failing');
+        $failing->method('translate')->willThrowException(new \RuntimeException('boom', 503));
+
+        $subject = $this->createSubject($this->createRegistry(
+            $failing,
+            $this->createProvider(true, 'Hallo'),
+        ));
+
+        $response = $subject->translateAction($this->createRequest(['text' => 'Hello', 'target' => 'de']));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(['translation' => 'Hallo'], $this->decodeBody($response));
+    }
+
+    #[Test]
+    public function translateActionReturnsErrorWhenAllServicesThrow(): void
     {
         $provider = $this->createMock(TranslationServiceInterface::class);
         $provider->method('isEnabled')->willReturn(true);
+        $provider->method('getName')->willReturn('DeepL');
         $provider->method('translate')->willThrowException(new \RuntimeException('boom', 503));
 
-        $subject = $this->createSubject(
-            $this->createMemoryService(''),
-            new TranslationServiceRegistry([$provider])
-        );
+        $subject = $this->createSubject($this->createRegistry($provider));
 
         $response = $subject->translateAction($this->createRequest(['text' => 'Hello', 'target' => 'de']));
 
@@ -121,7 +120,6 @@ class TranslationControllerTest extends TestCase
     }
 
     private function createSubject(
-        ?MemoryTranslationService $memoryTranslationService = null,
         ?TranslationServiceRegistry $translationServiceRegistry = null,
         ?Typo3LanguageService $languageService = null,
     ): TranslationController {
@@ -130,14 +128,15 @@ class TranslationControllerTest extends TestCase
             $languageService->method('find')->willReturn(new Typo3Language('de', 'German', 'de'));
         }
 
-        $subject = new TranslationController(
-            $memoryTranslationService ?? $this->createMock(MemoryTranslationService::class),
-            $translationServiceRegistry ?? new TranslationServiceRegistry([]),
-            $languageService
+        return new TranslationController(
+            $translationServiceRegistry ?? $this->createRegistry(),
+            $languageService,
         );
-        $subject->setLogger(new NullLogger());
+    }
 
-        return $subject;
+    private function createRegistry(TranslationServiceInterface ...$services): TranslationServiceRegistry
+    {
+        return new TranslationServiceRegistry($services, new NullLogger());
     }
 
     /**
@@ -151,18 +150,11 @@ class TranslationControllerTest extends TestCase
         return $request;
     }
 
-    private function createMemoryService(string $translation): MemoryTranslationService
-    {
-        $memoryTranslationService = $this->createMock(MemoryTranslationService::class);
-        $memoryTranslationService->method('translate')->willReturn($translation);
-
-        return $memoryTranslationService;
-    }
-
-    private function createProvider(bool $enabled, string $translation = ''): TranslationServiceInterface
+    private function createProvider(bool $enabled, string $translation = '', string $name = 'TestProvider'): TranslationServiceInterface
     {
         $provider = $this->createMock(TranslationServiceInterface::class);
         $provider->method('isEnabled')->willReturn($enabled);
+        $provider->method('getName')->willReturn($name);
         $provider->method('translate')->willReturn($translation);
 
         return $provider;
@@ -171,7 +163,7 @@ class TranslationControllerTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    private function decodeBody(\Psr\Http\Message\ResponseInterface $response): array
+    private function decodeBody(ResponseInterface $response): array
     {
         return json_decode((string)$response->getBody(), true, 512, JSON_THROW_ON_ERROR);
     }

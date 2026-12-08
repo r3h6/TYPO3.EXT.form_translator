@@ -20,40 +20,60 @@ class TranslationServiceRegistryTest extends FunctionalTestCase
     ];
 
     #[Test]
-    public function aimIsPreferredWhenEnabled(): void
-    {
-        $this->setExtensionConfiguration('1', 'http://libre.example');
-
-        self::assertSame('AiM', $this->getPreferredName());
-    }
-
-    #[Test]
-    public function libreTranslateIsPreferredWhenAimIsDisabled(): void
-    {
-        $this->setExtensionConfiguration('0', 'http://libre.example');
-
-        self::assertSame('LibreTranslate', $this->getPreferredName());
-    }
-
-    #[Test]
-    public function noProviderIsPreferredWhenNothingIsEnabled(): void
+    public function memoryIsEnabledByDefault(): void
     {
         $this->setExtensionConfiguration('0', '');
 
-        self::assertNull($this->getPreferredName());
+        self::assertTrue($this->hasEnabledService());
     }
 
     #[Test]
-    public function deepLIsPreferredWhenApiKeyIsConfigured(): void
+    public function memoryIsEnabledWhenSettingIsMissing(): void
     {
-        $this->setExtensionConfiguration('1', 'http://libre.example', 'secret');
+        $this->setExtensionConfiguration('0', '', '', null);
 
-        self::assertSame('DeepL', $this->getPreferredName());
+        self::assertTrue($this->hasEnabledService());
     }
 
-    private function setExtensionConfiguration(string $useAim, string $libreTranslateHost, string $deepLApiKey = ''): void
+    #[Test]
+    public function memoryCanBeDisabled(): void
     {
-        $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['form_translator'] = [
+        $this->setExtensionConfiguration('0', '', '', '0');
+
+        self::assertFalse($this->hasEnabledService());
+    }
+
+    #[Test]
+    public function libreTranslateCountsAsEnabledService(): void
+    {
+        $this->setExtensionConfiguration('0', 'http://libre.example', '', '0');
+
+        self::assertTrue($this->hasEnabledService());
+    }
+
+    #[Test]
+    public function aimCountsAsEnabledService(): void
+    {
+        $this->setExtensionConfiguration('1', '', '', '0');
+
+        self::assertTrue($this->hasEnabledService());
+    }
+
+    #[Test]
+    public function deepLCountsAsEnabledService(): void
+    {
+        $this->setExtensionConfiguration('0', '', 'secret', '0');
+
+        self::assertTrue($this->hasEnabledService());
+    }
+
+    private function setExtensionConfiguration(
+        string $useAim,
+        string $libreTranslateHost,
+        string $deepLApiKey = '',
+        ?string $useMemory = '1',
+    ): void {
+        $configuration = [
             'useAim' => $useAim,
             'libreTranslate' => [
                 'host' => $libreTranslateHost,
@@ -65,12 +85,16 @@ class TranslationServiceRegistryTest extends FunctionalTestCase
             'translationFilesDirectory' => '1:form_translations/',
             'typo3LanguageWhitelist' => '',
         ];
+
+        if ($useMemory !== null) {
+            $configuration['useMemory'] = $useMemory;
+        }
+
+        $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['form_translator'] = $configuration;
     }
 
-    private function getPreferredName(): ?string
+    private function hasEnabledService(): bool
     {
-        $registry = $this->get(TranslationServiceRegistry::class);
-
-        return $registry->getPreferred()?->getName();
+        return $this->get(TranslationServiceRegistry::class)->hasEnabledService();
     }
 }

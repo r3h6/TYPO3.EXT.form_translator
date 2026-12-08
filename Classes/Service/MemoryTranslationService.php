@@ -8,7 +8,10 @@ use R3H6\FormTranslator\Translation\Dto\Typo3Language;
 
 class MemoryTranslationService implements TranslationServiceInterface
 {
-    public function __construct(protected readonly FormService $formService) {}
+    public function __construct(
+        protected readonly FormService $formService,
+        private readonly string|bool|null $useMemory = true,
+    ) {}
 
     public function getName(): string
     {
@@ -17,7 +20,7 @@ class MemoryTranslationService implements TranslationServiceInterface
 
     public function isEnabled(): bool
     {
-        return true;
+        return filter_var($this->useMemory ?? true, FILTER_VALIDATE_BOOLEAN);
     }
 
     public function translate(string $text, Typo3Language $targetLanguage): string

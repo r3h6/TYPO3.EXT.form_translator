@@ -21,23 +21,45 @@ Requires TYPO3 13.4 or 14.2+ and PHP 8.2+.
 
 ## Integration
 
-Machine translation is optional. Three providers are supported, in order of
-precedence:
+Translation services are tried in a fallback chain. The first service that
+returns a non-empty translation wins:
 
-- **DeepL** — configure a DeepL API key in the extension configuration. Keys
-  ending in `:fx` use the free API endpoint (`api-free.deepl.com`); all other
-  keys use `api.deepl.com`. DeepL takes precedence over AiM and LibreTranslate
-  when a key is configured.
-- **AiM** — install [`b13/aim`](https://github.com/b13/aim) and configure a
-  translation-capable provider in AiM, then enable "Use AiM" in the extension
-  configuration. AiM takes precedence over LibreTranslate when no DeepL key is
-  configured. Without the `b13/aim` package the setting is ignored and
-  LibreTranslate keeps working.
-- **LibreTranslate** — configure an api host in the extension configuration.
-  See available [mirrors](https://github.com/LibreTranslate/LibreTranslate#mirrors).
+- **Memory** — translations already saved in the shared translation file.
+  Enabled by default; disable it with the `useMemory` extension setting to
+  always call a machine provider.
+- **DeepL** (priority 30) — configure a DeepL API key in the extension
+  configuration. Keys ending in `:fx` use the free API endpoint
+  (`api-free.deepl.com`); all other keys use `api.deepl.com`.
+- **AiM** (priority 20) — install [`b13/aim`](https://github.com/b13/aim) and
+  configure a translation-capable provider in AiM, then enable "Use AiM" in the
+  extension configuration. Without the `b13/aim` package the setting is ignored.
+- **LibreTranslate** (priority 10) — configure an api host in the extension
+  configuration. See available
+  [mirrors](https://github.com/LibreTranslate/LibreTranslate#mirrors).
 
-Already saved translations are always used first; a provider is only called for
-strings that have no translation yet.
+A failing service is logged and the chain continues with the next enabled
+service. The request only fails when every enabled service fails.
+
+### Debug logging
+
+Every translation attempt is logged at debug level with the service name,
+target language, input and output. Failing services are logged at error level.
+
+Debug records are discarded by default. Enable them for this extension in
+`config/system/additional.php`:
+
+```php
+$GLOBALS['TYPO3_CONF_VARS']['LOG']['R3H6']['FormTranslator']['writerConfiguration'] = [
+    \Psr\Log\LogLevel::DEBUG => [
+        \TYPO3\CMS\Core\Log\Writer\FileWriter::class => [],
+    ],
+];
+```
+
+Logger names replace namespace separators with dots, so `R3H6` /
+`FormTranslator` matches all classes of the extension. `FileWriter` writes to
+`var/log/typo3_<hash>.log`. The records contain form label texts; enable them
+only temporarily when the content may be confidential.
 
 
 ## How it works
@@ -161,5 +183,6 @@ Pull request are welcome!
 
 Additional translation providers can implement `TranslationServiceInterface`
 and register with the `form_translator.translation_service` tag and a priority.
-The first enabled provider wins; DeepL uses priority 30, AiM uses 20 and
-LibreTranslate uses 10.
+Services are tried in descending priority; the first service that returns a
+non-empty translation wins. Memory uses priority 100, DeepL uses 30, AiM uses 20
+and LibreTranslate uses 10.

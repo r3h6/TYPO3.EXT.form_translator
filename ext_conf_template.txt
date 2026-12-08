@@ -15,3 +15,6 @@ useAim=0
 
 # cat=Basic//5; type=string; label=LLL:EXT:form_translator/Resources/Private/Language/locallang_be.xlf:deepL.apiKey
 deepL.apiKey=
+
+# cat=Basic//6; type=boolean; label=LLL:EXT:form_translator/Resources/Private/Language/locallang_be.xlf:useMemory
+useMemory=1
