@@ -6,6 +6,7 @@ namespace R3H6\FormTranslator\Controller;
 
 use Psr\Http\Message\ResponseInterface;
 use R3H6\FormTranslator\Service\FormService;
+use R3H6\FormTranslator\Service\TranslationServiceRegistry;
 use R3H6\FormTranslator\Service\Typo3LanguageService;
 use R3H6\FormTranslator\Translation\Dto\Typo3Language;
 use R3H6\FormTranslator\Translation\ItemCollection;
@@ -30,6 +31,7 @@ class FormController extends ActionController
     public function __construct(
         protected Typo3LanguageService $languageService,
         protected FormService $formService,
+        protected TranslationServiceRegistry $translationServiceRegistry,
         protected FrontendInterface $l10nCache,
         protected ModuleTemplateFactory $moduleTemplateFactory,
         protected IconFactory $iconFactory,
@@ -63,6 +65,7 @@ class FormController extends ActionController
         $moduleTemplate->assign('items', $this->formService->getItems($persistenceIdentifier, $language));
         $moduleTemplate->assign('language', $language);
         $moduleTemplate->assign('persistenceIdentifier', $persistenceIdentifier);
+        $moduleTemplate->assign('translationAvailable', $this->translationServiceRegistry->hasEnabledService());
 
         $buttonBar = $moduleTemplate->getDocHeaderComponent()->getButtonBar();
         $buttonBar->addButton(
