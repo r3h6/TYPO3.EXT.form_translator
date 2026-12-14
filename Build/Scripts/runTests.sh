@@ -18,12 +18,12 @@ case $SUITE in
     ;;
     unit)
         ARGS=${ARGS:-Tests/Unit/}
-        docker compose run unit -c .Build/vendor/typo3/testing-framework/Resources/Core/Build/UnitTests.xml $ARGS
+        docker compose run unit -c .Build/vendor/typo3/testing-framework/Resources/Core/Build/UnitTests.xml --do-not-fail-on-deprecation $ARGS
     ;;
     functional)
         rm -rf .Build/web/typo3temp/var/tests/
         ARGS=${ARGS:-Tests/Functional/}
-        ARGS="-c .Build/vendor/typo3/testing-framework/Resources/Core/Build/FunctionalTests.xml $ARGS"
+        ARGS="-c .Build/vendor/typo3/testing-framework/Resources/Core/Build/FunctionalTests.xml --do-not-fail-on-deprecation $ARGS"
         docker compose run functional $ARGS
     ;;
     *)

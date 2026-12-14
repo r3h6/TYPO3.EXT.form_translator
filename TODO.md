@@ -18,3 +18,4 @@ delete them when done or promoted into a planned change.
 - [ ] 2026-11-07 — `SharedTranslationFilesUpdateWizard` cannot see database-stored forms in Install Tool context because there is no backend user. (from: v14 compatibility)
 - [ ] 2026-11-07 — Add `extra.typo3/cms.version` and `Package.providesPackages` to `composer.json` to silence the TYPO3 14.2 `ext_emconf.php` deprecation; needs a reliable version-bump process and changes the package dependency set used by the testing framework. (from: v14 compatibility)
 - [ ] 2026-11-07 — TYPO3 v14 ignores `extra.typo3/cms.app-dir` and uses the Composer root as app dir; revisit the dev setup/DDEV docroot for v14. (from: v14 compatibility)
+- [ ] 2026-12-14 — Remove `--do-not-fail-on-deprecation` from `composer.json` and `runTests.sh` once the v14 deprecations are gone (`ext_emconf.php`, `b13/aim` TCA `versioningWS_alwaysAllowLiveEdit`). (from: v14 CI failure)

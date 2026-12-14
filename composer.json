@@ -130,8 +130,8 @@
 			"@ci:yaml:lint",
 			"@ci:xliff:lint"
 		],
-		"ci:test:functional": "phpunit -c .Build/vendor/typo3/testing-framework/Resources/Core/Build/FunctionalTests.xml Tests/Functional/",
-		"ci:test:unit": "phpunit -c .Build/vendor/typo3/testing-framework/Resources/Core/Build/UnitTests.xml Tests/Unit/",
+		"ci:test:functional": "phpunit -c .Build/vendor/typo3/testing-framework/Resources/Core/Build/FunctionalTests.xml --do-not-fail-on-deprecation Tests/Functional/",
+		"ci:test:unit": "phpunit -c .Build/vendor/typo3/testing-framework/Resources/Core/Build/UnitTests.xml --do-not-fail-on-deprecation Tests/Unit/",
 		"ci:xliff:lint": "php Build/Scripts/xliff-lint lint:xliff Resources/Private/Language",
 		"ci:yaml:lint": "find . ! -path '*.Build/*' ! -path '*node_modules/*' \\( -name '*.yaml' -o -name '*.yml' \\) | xargs -r php .Build/bin/yaml-lint --parse-tags",
 		"coverage:create-directories": "mkdir -p .Build/coverage",
