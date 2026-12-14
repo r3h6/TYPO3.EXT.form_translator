@@ -28,7 +28,7 @@ class SharedTranslationFilesUpdateWizard
     public function getDescription(): string
     {
         return 'Migrates the per-form XLIFF files registered by form_translator v3 into the shared translation files '
-            . 'and removes the translation file registration from the affected form definitions. '
+            . 'and removes the translation file registration from the affected writable form definitions. '
             . 'Forms in mounts that are not visible in the install tool context are not migrated. '
             . 'The old per-form files are left in place.';
     }
@@ -57,6 +57,10 @@ class SharedTranslationFilesUpdateWizard
             if ($this->getTranslationFile($formDefinition) === null) {
                 continue;
             }
+            if ($form['readOnly'] ?? false) {
+                $this->migrateTranslations($formDefinition);
+                continue;
+            }
             $formDefinition = $this->migrateFormDefinition($formDefinition);
             $this->formService->saveForm($persistenceIdentifier, $formDefinition);
         }
@@ -70,9 +74,24 @@ class SharedTranslationFilesUpdateWizard
      */
     public function migrateFormDefinition(array $formDefinition): array
     {
+        if ($this->getTranslationFile($formDefinition) === null) {
+            return $formDefinition;
+        }
+        $this->migrateTranslations($formDefinition);
+        return $this->removeTranslationFile($formDefinition);
+    }
+
+    /**
+     * Copies the per-form translations into the shared files. Read-only forms keep their
+     * registration, which is replaced at runtime once the shared file exists.
+     *
+     * @param array<string, mixed> $formDefinition
+     */
+    private function migrateTranslations(array $formDefinition): void
+    {
         $translationFile = $this->getTranslationFile($formDefinition);
         if ($translationFile === null) {
-            return $formDefinition;
+            return;
         }
 
         $baseFile = PathUtility::makeAbsolute($translationFile, Environment::getPublicPath());
@@ -95,8 +114,6 @@ class SharedTranslationFilesUpdateWizard
             }
             $this->translationFileService->update(array_keys($items->toArray()), $languageDto, $items);
         }
-
-        return $this->removeTranslationFile($formDefinition);
     }
 
     /**
@@ -107,7 +124,6 @@ class SharedTranslationFilesUpdateWizard
         return array_values(array_filter(
             $this->formService->listForms(),
             static fn(array $form): bool => ($form['invalid'] ?? false) === false
-                && ($form['readOnly'] ?? false) === false
         ));
     }
 

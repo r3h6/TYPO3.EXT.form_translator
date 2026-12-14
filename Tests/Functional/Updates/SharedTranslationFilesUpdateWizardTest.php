@@ -112,6 +112,32 @@ class SharedTranslationFilesUpdateWizardTest extends FunctionalTestCase
         self::assertCount(1, $this->readFresh('de'));
     }
 
+    #[Test]
+    public function migratesTranslationsOfReadOnlyFormsWithoutSavingThem(): void
+    {
+        $baseFile = $this->testDirectory . '/l10n/example.xlf';
+        $this->saveItems($baseFile, new Typo3Language('de', 'German', 'de'), ['de.label' => 'Deutsch']);
+        $formService = $this->createMock(FormService::class);
+        $formService->method('listForms')->willReturn([
+            ['persistenceIdentifier' => 'EXT:site/Resources/Private/Forms/example.form.yaml', 'readOnly' => true],
+        ]);
+        $formService->method('parseForm')->willReturn([
+            'identifier' => 'example',
+            'renderingOptions' => ['translation' => ['translationFiles' => [99 => $baseFile]]],
+        ]);
+        $formService->expects($this->never())->method('saveForm');
+        $wizard = new SharedTranslationFilesUpdateWizard(
+            $formService,
+            $this->translationFileService,
+            $this->createMock(FrontendInterface::class)
+        );
+
+        self::assertTrue($wizard->updateNecessary());
+        $wizard->executeUpdate();
+
+        self::assertSame('Deutsch', $this->readFresh('de')->getItem('de.label')->getTarget());
+    }
+
     /**
      * @param array<string, string> $targets
      */
