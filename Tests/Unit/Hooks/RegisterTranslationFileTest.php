@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace R3H6\FormTranslator\Tests\Unit\Hooks;
 
 use PHPUnit\Framework\Attributes\Test;
+use Psr\Log\LogLevel;
+use Psr\Log\NullLogger;
+use R3H6\FormTranslator\Exception\InvalidTranslationFilesDirectoryException;
 use R3H6\FormTranslator\Hooks\RegisterTranslationFile;
 use R3H6\FormTranslator\Service\TranslationFileService;
+use R3H6\FormTranslator\Tests\Unit\Support\LoggerSpy;
 use TYPO3\CMS\Form\Domain\Model\FormDefinition;
 use TYPO3\CMS\Form\Domain\Model\FormElements\Page;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
@@ -23,7 +27,7 @@ class RegisterTranslationFileTest extends UnitTestCase
         $form = $this->createForm();
         $page = $this->createPage($form);
 
-        (new RegisterTranslationFile($translationFileService))->afterBuildingFinished($page);
+        (new RegisterTranslationFile($translationFileService, new NullLogger()))->afterBuildingFinished($page);
 
         $translationFiles = $form->getRenderingOptions()['translation']['translationFiles'];
         self::assertSame('EXT:form/Resources/Private/Language/locallang.xlf', $translationFiles[10]);
@@ -40,10 +44,27 @@ class RegisterTranslationFileTest extends UnitTestCase
         $form = $this->createForm();
         $page = $this->createPage($form);
 
-        (new RegisterTranslationFile($translationFileService))->afterBuildingFinished($page);
+        (new RegisterTranslationFile($translationFileService, new NullLogger()))->afterBuildingFinished($page);
 
         $translationFiles = $form->getRenderingOptions()['translation']['translationFiles'];
         self::assertArrayNotHasKey(TranslationFileService::TRANSLATION_FILE_KEY, $translationFiles);
+    }
+
+    #[Test]
+    public function logsAndSkipsInvalidTranslationFilesDirectory(): void
+    {
+        $translationFileService = $this->createMock(TranslationFileService::class);
+        $translationFileService->method('getReference')
+            ->willThrowException(new InvalidTranslationFilesDirectoryException('Invalid', 1));
+        $logger = new LoggerSpy();
+        $form = $this->createForm();
+        $page = $this->createPage($form);
+
+        (new RegisterTranslationFile($translationFileService, $logger))->afterBuildingFinished($page);
+
+        $translationFiles = $form->getRenderingOptions()['translation']['translationFiles'];
+        self::assertArrayNotHasKey(TranslationFileService::TRANSLATION_FILE_KEY, $translationFiles);
+        self::assertCount(1, $logger->recordsFor(LogLevel::ERROR));
     }
 
     private function createTranslationFileService(string $reference, bool $exists): TranslationFileService

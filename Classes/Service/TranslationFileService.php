@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace R3H6\FormTranslator\Service;
 
+use R3H6\FormTranslator\Exception\InvalidTranslationFilesDirectoryException;
 use R3H6\FormTranslator\Translation\Dto\Typo3Language;
 use R3H6\FormTranslator\Translation\Item;
 use R3H6\FormTranslator\Translation\ItemCollection;
@@ -50,7 +51,7 @@ class TranslationFileService
         $path = $path === null ? '' : trim($path, '/');
 
         if (!MathUtility::canBeInterpretedAsInteger($storageUid) || (int)$storageUid < 1 || $path === '') {
-            throw new \InvalidArgumentException(
+            throw new InvalidTranslationFilesDirectoryException(
                 sprintf(
                     'translationFilesDirectory must be a FAL combined identifier "<storageUid>:<path>", "%s" given.',
                     $this->translationFilesDirectory
@@ -60,7 +61,7 @@ class TranslationFileService
         }
 
         if (!GeneralUtility::validPathStr($path)) {
-            throw new \InvalidArgumentException(
+            throw new InvalidTranslationFilesDirectoryException(
                 sprintf('translationFilesDirectory contains an invalid path "%s".', $path),
                 1794009601
             );
@@ -68,14 +69,14 @@ class TranslationFileService
 
         $storage = $this->storageRepository->findByUid((int)$storageUid);
         if ($storage === null) {
-            throw new \InvalidArgumentException(
+            throw new InvalidTranslationFilesDirectoryException(
                 sprintf('Storage "%d" configured in translationFilesDirectory does not exist.', (int)$storageUid),
                 1794009602
             );
         }
 
         if ($storage->getDriverType() !== 'Local') {
-            throw new \InvalidArgumentException(
+            throw new InvalidTranslationFilesDirectoryException(
                 sprintf('Storage "%d" configured in translationFilesDirectory is not a local storage.', (int)$storageUid),
                 1794009603
             );
@@ -84,7 +85,7 @@ class TranslationFileService
         $configuration = $storage->getConfiguration();
         $basePath = (string)($configuration['basePath'] ?? '');
         if ($basePath === '') {
-            throw new \InvalidArgumentException(
+            throw new InvalidTranslationFilesDirectoryException(
                 sprintf('Storage "%d" configured in translationFilesDirectory has no base path.', (int)$storageUid),
                 1794009604
             );
