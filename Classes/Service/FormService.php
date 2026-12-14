@@ -16,6 +16,7 @@ class FormService
         protected readonly FormDefinitionLabelsParser $formDefinitionLabelsParser,
         protected readonly FormPersistenceManagerInterface $formPersistenceManager,
         protected readonly TranslationFileService $translationFileService,
+        protected readonly FormPageCacheService $formPageCacheService,
     ) {}
 
     public function getItems(string $persistenceIdentifier, Typo3Language $language): ItemCollection
@@ -43,6 +44,7 @@ class FormService
     {
         $identifiers = array_keys($this->extractLabels($persistenceIdentifier)->toArray());
         $this->translationFileService->update($identifiers, $language, $items);
+        $this->formPageCacheService->flush($persistenceIdentifier);
     }
 
     public function removeTranslations(string $persistenceIdentifier): void

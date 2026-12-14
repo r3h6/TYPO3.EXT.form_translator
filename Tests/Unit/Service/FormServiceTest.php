@@ -7,6 +7,7 @@ namespace R3H6\FormTranslator\Tests\Unit\Service;
 use PHPUnit\Framework\Attributes\Test;
 use R3H6\FormTranslator\Facade\FormPersistenceManagerInterface;
 use R3H6\FormTranslator\Parser\FormDefinitionLabelsParser;
+use R3H6\FormTranslator\Service\FormPageCacheService;
 use R3H6\FormTranslator\Service\FormService;
 use R3H6\FormTranslator\Service\TranslationFileService;
 use R3H6\FormTranslator\Translation\Dto\Typo3Language;
@@ -33,6 +34,7 @@ class FormServiceTest extends UnitTestCase
             $this->createMock(FormDefinitionLabelsParser::class),
             $persistenceManager,
             $this->createMock(TranslationFileService::class),
+            $this->createMock(FormPageCacheService::class),
         );
 
         self::assertSame($formDefinition, $formService->parseForm('1:/forms/example.form.yaml'));
@@ -57,8 +59,25 @@ class FormServiceTest extends UnitTestCase
             ->method('update')
             ->with(['example.label', 'example.other'], $language, $items);
 
-        $formService = new FormService($parser, $persistenceManager, $translationFileService);
+        $formService = new FormService($parser, $persistenceManager, $translationFileService, $this->createMock(FormPageCacheService::class));
         $formService->saveTranslation('1:/forms/example.form.yaml', $language, $items);
+    }
+
+    #[Test]
+    public function saveTranslationFlushesPagesOfTheForm(): void
+    {
+        $formPageCacheService = $this->createMock(FormPageCacheService::class);
+        $formPageCacheService->expects($this->once())
+            ->method('flush')
+            ->with('1:/forms/example.form.yaml');
+
+        $formService = new FormService(
+            $this->createMock(FormDefinitionLabelsParser::class),
+            $this->createMock(FormPersistenceManagerInterface::class),
+            $this->createMock(TranslationFileService::class),
+            $formPageCacheService,
+        );
+        $formService->saveTranslation('1:/forms/example.form.yaml', new Typo3Language('de', 'German', 'de'), new ItemCollection());
     }
 
     #[Test]
@@ -74,6 +93,7 @@ class FormServiceTest extends UnitTestCase
             $this->createMock(FormDefinitionLabelsParser::class),
             $persistenceManager,
             $this->createMock(TranslationFileService::class),
+            $this->createMock(FormPageCacheService::class),
         );
 
         $formService->saveForm('42', $formDefinition);
