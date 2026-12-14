@@ -16,10 +16,9 @@ not available in here. The docroot is `.Build/public`.
   it came from) and continue.
 - Review `TODO.md` when starting a change. Promote scheduled items into a
   planned change and delete them once done.
-- The project is under heavy development and keeps no backwards
-  compatibility. Mark breaking changes as such, but do not add data
-  migrations, readers for old storage formats, version markers for legacy
-  detection, rollback plans, or upgrade notes for them.
+- Breaking changes are allowed in a new major version. Mark them as such,
+  migrate stored data of released versions with an upgrade wizard, and
+  document the upgrade steps in the `Upgrade` section of `README.md`.
 - Do not add `TODO.md` entries for cleaning up development DB data (smoke-run
   drafts, test records); the DB is reset at will.
 
