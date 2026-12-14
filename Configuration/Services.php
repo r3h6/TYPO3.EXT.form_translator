@@ -14,7 +14,9 @@ use TYPO3\CMS\Core\Utility\VersionNumberUtility;
 return function (ContainerConfigurator $container, ContainerBuilder $containerBuilder): void {
     $typo3Version = VersionNumberUtility::getCurrentTypo3Version();
 
-    if (version_compare($typo3Version, '14.2.0', '>=')) {
+    // Detect the persistence API instead of comparing versions: TYPO3 14.1 introduced
+    // SearchCriteria together with the new load() and listForms() signatures.
+    if (class_exists('TYPO3\\CMS\\Form\\Domain\\DTO\\SearchCriteria')) {
         $containerBuilder->setAlias(FormPersistenceManagerInterface::class, FormPersistenceManagerV14::class);
     } else {
         $containerBuilder->setAlias(FormPersistenceManagerInterface::class, FormPersistenceManagerV13::class);
