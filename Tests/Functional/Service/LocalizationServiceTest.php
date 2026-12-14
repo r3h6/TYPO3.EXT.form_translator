@@ -121,6 +121,27 @@ class LocalizationServiceTest extends FunctionalTestCase
         );
     }
 
+    #[Test]
+    public function unwritableDefaultFileThrows(): void
+    {
+        $this->root->chmod(0555);
+
+        $this->expectException(\RuntimeException::class);
+
+        $this->localizationService->saveXliff('vfs://root/locallang.xlf', new Typo3Language('default', 'English', 'gb'), new ItemCollection());
+    }
+
+    #[Test]
+    public function unwritableLanguageFileThrows(): void
+    {
+        $this->localizationService->saveXliff('vfs://root/locallang.xlf', new Typo3Language('default', 'English', 'gb'), new ItemCollection());
+        $this->root->chmod(0555);
+
+        $this->expectException(\RuntimeException::class);
+
+        $this->localizationService->saveXliff('vfs://root/locallang.xlf', new Typo3Language('de', 'German', 'de'), new ItemCollection());
+    }
+
     private function normalizeXml(string $file): string
     {
         $doc = new \DOMDocument();

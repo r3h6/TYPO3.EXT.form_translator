@@ -23,18 +23,25 @@ class LocalizationService
         GeneralUtility::mkdir_deep($locallangDir);
 
         if (!file_exists($originalFile)) {
-            GeneralUtility::writeFile($originalFile, $this->renderXliff([
+            $this->writeFile($originalFile, $this->renderXliff([
                 'items' => [],
                 'language' => new Typo3Language('default', 'English', 'gb'),
                 'originalFile' => $originalFile,
             ]));
         }
 
-        GeneralUtility::writeFile($locallangFile, $this->renderXliff([
+        $this->writeFile($locallangFile, $this->renderXliff([
             'items' => $filteredItems,
             'language' => $language,
             'originalFile' => $originalFile,
         ]));
+    }
+
+    private function writeFile(string $file, string $content): void
+    {
+        if (!GeneralUtility::writeFile($file, $content)) {
+            throw new \RuntimeException(sprintf('Could not write translation file "%s".', $file), 1797379200);
+        }
     }
 
     public function renderXliff(array $variables): string
