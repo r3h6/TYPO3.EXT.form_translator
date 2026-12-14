@@ -160,7 +160,7 @@ class TranslationFileService
             $merged->removeItem($identifier);
         }
         foreach ($submitted as $item) {
-            if ($item->getTarget() === '') {
+            if ($item->getTarget() === '' || !in_array($item->getIdentifier(), $replacedIdentifiers, true)) {
                 continue;
             }
             $merged->addItem($item);

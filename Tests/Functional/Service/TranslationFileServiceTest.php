@@ -162,6 +162,31 @@ class TranslationFileServiceTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function mergeIgnoresSubmittedItemsNotPartOfTheForm(): void
+    {
+        $this->saveItems($this->germanLanguage, [
+            'other.label' => 'Andere',
+            'example.removed' => 'Entfernt',
+        ]);
+
+        $submitted = new ItemCollection();
+        foreach (['example.label' => 'Neu', 'example.removed' => 'Neu entfernt', 'other.label' => 'Fremd', 'foreign.label' => 'Fremd'] as $identifier => $target) {
+            $item = new Item($identifier);
+            $item->setSource($identifier);
+            $item->setTarget($target);
+            $submitted->addItem($item);
+        }
+
+        $merged = $this->translationFileService->merge(['example.label'], $this->germanLanguage, $submitted);
+
+        self::assertCount(3, $merged);
+        self::assertSame('Neu', $merged->getItem('example.label')->getTarget());
+        self::assertSame('Entfernt', $merged->getItem('example.removed')->getTarget());
+        self::assertSame('Andere', $merged->getItem('other.label')->getTarget());
+        self::assertNull($merged->getItem('foreign.label'));
+    }
+
+    #[Test]
     public function mergeWritesLanguageVariantAndKeepsOtherForms(): void
     {
         $this->saveItems($this->germanLanguage, [
