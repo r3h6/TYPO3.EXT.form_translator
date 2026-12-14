@@ -247,6 +247,6 @@ class TranslationFileService
             return null;
         }
         $language = substr($fileName, 0, -strlen($suffix));
-        return preg_match('/^[A-Za-z0-9_]+$/', $language) === 1 ? $language : null;
+        return preg_match('/^[A-Za-z0-9_-]+$/', $language) === 1 ? $language : null;
     }
 }

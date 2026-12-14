@@ -26,6 +26,7 @@ class TranslationFileServiceTest extends TestCase
         yield 'shared base' => ['locallang.xlf', 'locallang.xlf', 'default'];
         yield 'shared language' => ['de.locallang.xlf', 'locallang.xlf', 'de'];
         yield 'shared country language' => ['de_CH.locallang.xlf', 'locallang.xlf', 'de_CH'];
+        yield 'shared hyphenated language' => ['zh-Hant.locallang.xlf', 'locallang.xlf', 'zh-Hant'];
         yield 'form base' => ['example.xlf', 'example.xlf', 'default'];
         yield 'form language' => ['de.example.xlf', 'example.xlf', 'de'];
         yield 'unrelated file' => ['other.xlf', 'example.xlf', null];
