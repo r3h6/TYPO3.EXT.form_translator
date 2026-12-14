@@ -107,10 +107,7 @@ class TranslationFileService
         $file = $this->getFile();
         $typo3Language = $language->getTypo3Language();
         if ($typo3Language !== 'default') {
-            $localizedFile = dirname($file) . '/' . $typo3Language . '.' . basename($file);
-            if (is_file($localizedFile)) {
-                $file = $localizedFile;
-            }
+            $file = dirname($file) . '/' . $typo3Language . '.' . basename($file);
         }
         return $this->readFromFile($file, $language);
     }

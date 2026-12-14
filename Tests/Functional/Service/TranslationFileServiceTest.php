@@ -99,6 +99,33 @@ class TranslationFileServiceTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function readDoesNotReturnDefaultItemsForLanguageWithoutFile(): void
+    {
+        $this->saveItems($this->defaultLanguage, ['other.label' => 'Full name']);
+
+        self::assertCount(0, $this->readFresh($this->germanLanguage));
+    }
+
+    #[Test]
+    public function mergeDoesNotCopyDefaultItemsIntoNewLanguageFile(): void
+    {
+        $this->saveItems($this->defaultLanguage, ['other.label' => 'Full name']);
+
+        $submitted = new ItemCollection();
+        $label = new Item('example.label');
+        $label->setSource('Example');
+        $label->setTarget('Beispiel');
+        $submitted->addItem($label);
+
+        $merged = $this->translationFileService->merge(['example.label'], $this->germanLanguage, $submitted);
+        $this->translationFileService->save($this->germanLanguage, $merged);
+
+        $items = $this->readFresh($this->germanLanguage);
+        self::assertCount(1, $items);
+        self::assertSame('Beispiel', $items->getItem('example.label')->getTarget());
+    }
+
+    #[Test]
     public function mergeKeepsOtherFormsAndReplacesCurrentForm(): void
     {
         $this->saveItems($this->defaultLanguage, [
