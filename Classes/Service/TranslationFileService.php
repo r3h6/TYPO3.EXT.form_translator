@@ -124,7 +124,11 @@ class TranslationFileService
         $previousErrorHandling = libxml_use_internal_errors(true);
         try {
             if (!$document->load($file)) {
-                return $items;
+                $error = libxml_get_last_error();
+                throw new \RuntimeException(
+                    sprintf('Could not parse translation file "%s": %s', $file, $error ? trim($error->message) : 'unknown error'),
+                    1797292800
+                );
             }
         } finally {
             libxml_clear_errors();

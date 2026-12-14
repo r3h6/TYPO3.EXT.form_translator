@@ -126,6 +126,33 @@ class TranslationFileServiceTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function readThrowsOnInvalidFile(): void
+    {
+        $this->saveItems($this->germanLanguage, ['other.label' => 'Andere']);
+        file_put_contents($this->translationDirectory . '/de.locallang.xlf', '<xliff><file>');
+
+        $this->expectException(\RuntimeException::class);
+
+        $this->translationFileService->read($this->germanLanguage);
+    }
+
+    #[Test]
+    public function removeKeepsInvalidFileUntouched(): void
+    {
+        $this->saveItems($this->germanLanguage, ['example.a' => 'A']);
+        $invalidFile = $this->translationDirectory . '/de.locallang.xlf';
+        file_put_contents($invalidFile, '<xliff><file>');
+
+        try {
+            $this->translationFileService->remove(['example.a']);
+            self::fail('Expected an exception for the invalid file');
+        } catch (\RuntimeException) {
+        }
+
+        self::assertSame('<xliff><file>', file_get_contents($invalidFile));
+    }
+
+    #[Test]
     public function mergeKeepsOtherFormsAndReplacesCurrentForm(): void
     {
         $this->saveItems($this->defaultLanguage, [
