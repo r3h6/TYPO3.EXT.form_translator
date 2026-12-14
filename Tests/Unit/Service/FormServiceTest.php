@@ -54,12 +54,8 @@ class FormServiceTest extends UnitTestCase
         $language = new Typo3Language('de', 'German', 'de');
         $translationFileService = $this->createMock(TranslationFileService::class);
         $translationFileService->expects($this->once())
-            ->method('merge')
-            ->with(['example.label', 'example.other'], $language, $items)
-            ->willReturn(new ItemCollection());
-        $translationFileService->expects($this->once())
-            ->method('save')
-            ->with($language, self::isInstanceOf(ItemCollection::class));
+            ->method('update')
+            ->with(['example.label', 'example.other'], $language, $items);
 
         $formService = new FormService($parser, $persistenceManager, $translationFileService);
         $formService->saveTranslation('1:/forms/example.form.yaml', $language, $items);

@@ -42,8 +42,7 @@ class FormService
     public function saveTranslation(string $persistenceIdentifier, Typo3Language $language, ItemCollection $items): void
     {
         $identifiers = array_keys($this->extractLabels($persistenceIdentifier)->toArray());
-        $merged = $this->translationFileService->merge($identifiers, $language, $items);
-        $this->translationFileService->save($language, $merged);
+        $this->translationFileService->update($identifiers, $language, $items);
     }
 
     public function removeTranslations(string $persistenceIdentifier): void

@@ -13,6 +13,8 @@ use R3H6\FormTranslator\Translation\Item;
 use R3H6\FormTranslator\Translation\ItemCollection;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Core\Environment;
+use TYPO3\CMS\Core\Locking\LockFactory;
+use TYPO3\CMS\Core\Locking\LockingStrategyInterface;
 use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -44,6 +46,7 @@ class TranslationFileServiceTest extends FunctionalTestCase
         $this->translationFileService = new TranslationFileService(
             $this->localizationService,
             GeneralUtility::makeInstance(StorageRepository::class),
+            GeneralUtility::makeInstance(LockFactory::class),
             '1:' . $this->relativeTranslationDirectory
         );
         $this->defaultLanguage = new Typo3Language('default', 'English', 'gb');
@@ -73,6 +76,7 @@ class TranslationFileServiceTest extends FunctionalTestCase
         $translationFileService = new TranslationFileService(
             $this->localizationService,
             GeneralUtility::makeInstance(StorageRepository::class),
+            GeneralUtility::makeInstance(LockFactory::class),
             $translationFilesDirectory
         );
 
@@ -240,6 +244,68 @@ class TranslationFileServiceTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function updateWritesWhileHoldingTheLock(): void
+    {
+        $this->saveItems($this->germanLanguage, ['other.label' => 'Andere']);
+        $germanFile = $this->translationDirectory . '/de.locallang.xlf';
+        $lock = new class ($germanFile) implements LockingStrategyInterface {
+            /** @var list<string> */
+            public array $events = [];
+
+            public function __construct(private readonly mixed $file) {}
+
+            public static function getCapabilities(): int
+            {
+                return self::LOCK_CAPABILITY_EXCLUSIVE;
+            }
+
+            public static function getPriority(): int
+            {
+                return 0;
+            }
+
+            public function acquire($mode = self::LOCK_CAPABILITY_EXCLUSIVE): bool
+            {
+                $this->events[] = 'acquire:' . (str_contains((string)file_get_contents($this->file), 'Neu') ? 'new' : 'old');
+                return true;
+            }
+
+            public function release(): bool
+            {
+                $this->events[] = 'release:' . (str_contains((string)file_get_contents($this->file), 'Neu') ? 'new' : 'old');
+                return true;
+            }
+
+            public function destroy(): void {}
+
+            public function isAcquired(): bool
+            {
+                return false;
+            }
+        };
+        $lockFactory = $this->createMock(LockFactory::class);
+        $lockFactory->method('createLocker')->willReturn($lock);
+        $translationFileService = new TranslationFileService(
+            $this->localizationService,
+            GeneralUtility::makeInstance(StorageRepository::class),
+            $lockFactory,
+            '1:' . $this->relativeTranslationDirectory
+        );
+
+        $submitted = new ItemCollection();
+        $label = new Item('example.label');
+        $label->setSource('Example');
+        $label->setTarget('Neu');
+        $submitted->addItem($label);
+        $translationFileService->update(['example.label'], $this->germanLanguage, $submitted);
+
+        self::assertSame(['acquire:old', 'release:new'], $lock->events);
+        $items = $this->readFresh($this->germanLanguage);
+        self::assertSame('Andere', $items->getItem('other.label')->getTarget());
+        self::assertSame('Neu', $items->getItem('example.label')->getTarget());
+    }
+
+    #[Test]
     public function removeDeletesOnlyGivenIdentifiersFromAllLanguageFiles(): void
     {
         $this->saveItems($this->defaultLanguage, [
@@ -268,6 +334,7 @@ class TranslationFileServiceTest extends FunctionalTestCase
         $translationFileService = new TranslationFileService(
             $this->localizationService,
             GeneralUtility::makeInstance(StorageRepository::class),
+            GeneralUtility::makeInstance(LockFactory::class),
             '1:' . $this->relativeTranslationDirectory
         );
         return $translationFileService->read($language);

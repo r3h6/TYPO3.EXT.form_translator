@@ -9,6 +9,7 @@ use R3H6\FormTranslator\Translation\Dto\Typo3Language;
 use R3H6\FormTranslator\Translation\Item;
 use R3H6\FormTranslator\Translation\ItemCollection;
 use TYPO3\CMS\Core\Core\Environment;
+use TYPO3\CMS\Core\Locking\LockFactory;
 use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
@@ -23,6 +24,7 @@ class TranslationFileService
     public function __construct(
         protected readonly LocalizationService $localizationService,
         protected readonly StorageRepository $storageRepository,
+        protected readonly LockFactory $lockFactory,
         protected readonly string $translationFilesDirectory,
     ) {}
 
@@ -172,6 +174,16 @@ class TranslationFileService
         return $merged;
     }
 
+    /**
+     * Replaces the translations of one form in the file shared by all forms.
+     *
+     * @param string[] $replacedIdentifiers Identifiers that belong to the form currently edited
+     */
+    public function update(array $replacedIdentifiers, Typo3Language $language, ItemCollection $submitted): void
+    {
+        $this->withLock(fn() => $this->save($language, $this->merge($replacedIdentifiers, $language, $submitted)));
+    }
+
     public function save(Typo3Language $language, ItemCollection $items): void
     {
         $this->localizationService->saveXliff($this->getFile(), $language, $items);
@@ -185,6 +197,14 @@ class TranslationFileService
         if ($identifiers === []) {
             return;
         }
+        $this->withLock(fn() => $this->removeFromFiles($identifiers));
+    }
+
+    /**
+     * @param string[] $identifiers
+     */
+    private function removeFromFiles(array $identifiers): void
+    {
         $files = GeneralUtility::getFilesInDir(dirname($this->getFile()), 'xlf', true);
         if (!is_array($files)) {
             return;
@@ -200,6 +220,20 @@ class TranslationFileService
                 $items->removeItem($identifier);
             }
             $this->localizationService->saveXliff($this->getFile(), $languageDto, $items);
+        }
+    }
+
+    /**
+     * Serializes read-modify-write cycles because all forms share the same files.
+     */
+    private function withLock(\Closure $callback): void
+    {
+        $lock = $this->lockFactory->createLocker('form_translator-' . md5($this->getDirectory()));
+        $lock->acquire();
+        try {
+            $callback();
+        } finally {
+            $lock->release();
         }
     }
 

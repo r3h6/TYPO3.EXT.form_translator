@@ -93,8 +93,7 @@ class SharedTranslationFilesUpdateWizard
             if (count($items) === 0) {
                 continue;
             }
-            $merged = $this->translationFileService->merge(array_keys($items->toArray()), $languageDto, $items);
-            $this->translationFileService->save($languageDto, $merged);
+            $this->translationFileService->update(array_keys($items->toArray()), $languageDto, $items);
         }
 
         return $this->removeTranslationFile($formDefinition);

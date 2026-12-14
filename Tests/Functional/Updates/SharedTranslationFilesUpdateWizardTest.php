@@ -15,6 +15,7 @@ use R3H6\FormTranslator\Updates\SharedTranslationFilesUpdateWizard;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Cache\Frontend\FrontendInterface;
 use TYPO3\CMS\Core\Core\Environment;
+use TYPO3\CMS\Core\Locking\LockFactory;
 use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -45,6 +46,7 @@ class SharedTranslationFilesUpdateWizardTest extends FunctionalTestCase
         $this->translationFileService = new TranslationFileService(
             $this->localizationService,
             GeneralUtility::makeInstance(StorageRepository::class),
+            GeneralUtility::makeInstance(LockFactory::class),
             '1:' . $this->relativeTestDirectory . '/shared'
         );
         $this->wizard = new SharedTranslationFilesUpdateWizard(
@@ -131,6 +133,7 @@ class SharedTranslationFilesUpdateWizardTest extends FunctionalTestCase
         $translationFileService = new TranslationFileService(
             $this->localizationService,
             GeneralUtility::makeInstance(StorageRepository::class),
+            GeneralUtility::makeInstance(LockFactory::class),
             '1:' . $this->relativeTestDirectory . '/shared'
         );
         return $translationFileService->read(new Typo3Language($language, $language, ''));
