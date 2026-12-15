@@ -102,7 +102,7 @@ class LocalizationServiceTest extends FunctionalTestCase
     }
 
     #[Test]
-    public function emptyTranslationDoesNotWriteFile(): void
+    public function emptyTranslationWritesEmptyFile(): void
     {
         error_reporting(0);
 
@@ -114,7 +114,32 @@ class LocalizationServiceTest extends FunctionalTestCase
         $this->localizationService->saveXliff($locallangFile, $language, $items);
 
         self::assertSame('default', $language->getTypo3Language());
-        self::assertFileDoesNotExist($locallangFile);
+        self::assertFileExists($locallangFile);
+        self::assertXmlStringEqualsXmlString(
+            $this->normalizeXml(dirname(__DIR__) . '/Assertions/empty.xlf'),
+            $this->normalizeXml($locallangFile)
+        );
+    }
+
+    #[Test]
+    public function unwritableDefaultFileThrows(): void
+    {
+        $this->root->chmod(0555);
+
+        $this->expectException(\RuntimeException::class);
+
+        $this->localizationService->saveXliff('vfs://root/locallang.xlf', new Typo3Language('default', 'English', 'gb'), new ItemCollection());
+    }
+
+    #[Test]
+    public function unwritableLanguageFileThrows(): void
+    {
+        $this->localizationService->saveXliff('vfs://root/locallang.xlf', new Typo3Language('default', 'English', 'gb'), new ItemCollection());
+        $this->root->chmod(0555);
+
+        $this->expectException(\RuntimeException::class);
+
+        $this->localizationService->saveXliff('vfs://root/locallang.xlf', new Typo3Language('de', 'German', 'de'), new ItemCollection());
     }
 
     private function normalizeXml(string $file): string

@@ -102,18 +102,39 @@ class Typo3LanguageService
 
     private function normalizeLanguage(Typo3Language $language): ?Typo3Language
     {
-        if (in_array($language->getTypo3Language(), $this->locales->getActiveLanguages())) {
+        $activeLanguages = $this->locales->getActiveLanguages();
+        if (in_array($language->getTypo3Language(), $activeLanguages, true)) {
             return $language;
         }
         if (GeneralUtility::inList($this->typo3LanguageWhitelist, $language->getTypo3Language())) {
             return $language;
         }
         $languageCode = $language->getLanguageCode();
-        $languageCode = $languageCode === 'en' ? 'default' : $languageCode;
-        if (in_array($languageCode, $this->locales->getActiveLanguages())) {
+        if ($languageCode === 'en') {
+            // TYPO3 13 calls the English label key "default", TYPO3 14 calls it "en".
+            $englishKey = in_array('default', $activeLanguages, true) ? 'default' : 'en';
+            if (!in_array($englishKey, $activeLanguages, true)) {
+                return null;
+            }
+            $languageTitles = $this->locales->getLanguages();
+            $title = $languageTitles[$englishKey] ?? $languageTitles[$languageCode] ?? null;
+            if ($title === null) {
+                return null;
+            }
+            return new Typo3Language(
+                'default',
+                $title,
+                $language->getFlagIdentifier(),
+            );
+        }
+        if (in_array($languageCode, $activeLanguages, true)) {
+            $title = $this->locales->getLanguages()[$languageCode] ?? null;
+            if ($title === null) {
+                return null;
+            }
             return new Typo3Language(
                 $languageCode,
-                $this->locales->getLanguages()[$languageCode],
+                $title,
                 $language->getFlagIdentifier(),
             );
         }

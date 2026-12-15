@@ -98,6 +98,47 @@ class Typo3LanguageServiceTest extends TestCase
     }
 
     #[Test]
+    public function findReturnsEnglishWithTypo3V14LanguageKeys(): void
+    {
+        $GLOBALS['BE_USER']->groupData = ['allowed_languages' => '0,1'];
+        $this->initializeMocks([
+            0 => $this->createSiteLanguageStub(0, 'en_US'),
+            1 => $this->createSiteLanguageStub(1, 'de_DE'),
+        ]);
+        $typo3LanguageService = $this->createLanguageService(
+            ['en', 'de'],
+            ['en' => 'English', 'de' => 'German'],
+        );
+
+        $languages = $typo3LanguageService->findAll();
+
+        self::assertCount(2, $languages);
+        self::assertEquals('default', $languages[0]->getTypo3Language());
+        self::assertEquals('English', $languages[0]->getTitle());
+        self::assertEquals('de', $languages[1]->getTypo3Language());
+        self::assertEquals('German', $languages[1]->getTitle());
+    }
+
+    #[Test]
+    public function findReturnsDefaultEnglishWithTypo3V13LanguageKeys(): void
+    {
+        $GLOBALS['BE_USER']->groupData = ['allowed_languages' => '0'];
+        $this->initializeMocks([
+            0 => $this->createSiteLanguageStub(0, 'en_US'),
+        ]);
+        $typo3LanguageService = $this->createLanguageService(
+            ['default'],
+            ['default' => 'English'],
+        );
+
+        $languages = $typo3LanguageService->findAll();
+
+        self::assertCount(1, $languages);
+        self::assertEquals('default', $languages[0]->getTypo3Language());
+        self::assertEquals('English', $languages[0]->getTitle());
+    }
+
+    #[Test]
     public function findReturnsPriorizedTypo3Language(): void
     {
         $GLOBALS['BE_USER']->groupData = ['allowed_languages' => '0,1'];
@@ -130,6 +171,20 @@ class Typo3LanguageServiceTest extends TestCase
         self::assertCount(2, $languages);
         self::assertEquals('de', $languages[0]->getTypo3Language());
         self::assertEquals('en', $languages[1]->getTypo3Language());
+    }
+
+    private function createLanguageService(array $activeLanguages, array $languageTitles): Typo3LanguageService
+    {
+        $localesMock = $this->createPartialMock(Locales::class, ['getActiveLanguages', 'getLanguages']);
+        $localesMock->method('getActiveLanguages')->willReturn($activeLanguages);
+        $localesMock->method('getLanguages')->willReturn($languageTitles);
+
+        return new Typo3LanguageService(
+            $localesMock,
+            $this->siteFinderMock,
+            $this->eventDispatcherMock,
+            ''
+        );
     }
 
     private function initializeMocks(array $languages): void

@@ -1,5 +1,5 @@
-# cat=Basic//0; type=string; label=LLL:EXT:form_translator/Resources/Private/Language/locallang_be.xlf:languageFilesDirectory
-languageFilesDirectory=./l10n
+# cat=Basic//0; type=string; label=LLL:EXT:form_translator/Resources/Private/Language/locallang_be.xlf:translationFilesDirectory
+translationFilesDirectory=1:form_translations/
 
 # cat=Basic//1; type=string; label=LLL:EXT:form_translator/Resources/Private/Language/locallang_be.xlf:libreTranslate.host
 libreTranslate.host=
@@ -9,3 +9,12 @@ libreTranslate.apiKey=
 
 # cat=Basic//3; type=string; label=LLL:EXT:form_translator/Resources/Private/Language/locallang_be.xlf:typo3LanguageWhitelist
 typo3LanguageWhitelist=
+
+# cat=Basic//4; type=boolean; label=LLL:EXT:form_translator/Resources/Private/Language/locallang_be.xlf:useAim
+useAim=0
+
+# cat=Basic//5; type=string; label=LLL:EXT:form_translator/Resources/Private/Language/locallang_be.xlf:deepL.apiKey
+deepL.apiKey=
+
+# cat=Basic//6; type=boolean; label=LLL:EXT:form_translator/Resources/Private/Language/locallang_be.xlf:useMemory
+useMemory=1
