@@ -18,4 +18,3 @@ delete them when done or promoted into a planned change.
 - [ ] 2026-11-07 — TYPO3 v14 ignores `extra.typo3/cms.app-dir` and uses the Composer root as app dir; revisit the dev setup/DDEV docroot for v14. (from: v14 compatibility)
 - [ ] 2026-12-14 — Remove `--do-not-fail-on-deprecation` from `composer.json` and `runTests.sh` once the v14 deprecations are gone (`ext_emconf.php`, `b13/aim` TCA `versioningWS_alwaysAllowLiveEdit`). (from: v14 CI failure)
 - [ ] 2026-12-14 — `RemoveFormTranslationsOnFormDeleted` removes translations in the stoppable `BeforeFormIsDeletedEvent`; a listener that vetoes the deletion after it leaves the form without translations. TYPO3 has no after-delete event. (from: v4 code review)
-- [ ] 2026-12-15 — Fix the manifest for tailor 2.1 validation before the next TER release: `ter:publish` reports no TYPO3 constraint, since `composer.json` does not require `typo3/cms-core`. (from: TER package excludes)
